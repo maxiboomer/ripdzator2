@@ -1184,9 +1184,9 @@ Data: ${d.sec11.publicacaoData || "—"}
 `;
 }
 
-export default function RIPDApp() {
+export default function RIPDApp({ ripdId, initialData, onSave, onBack, isSaving, lastSaved }) {
   const [step, setStep] = useState(0);
-  const [data, setData] = useState(initRipd);
+  const [data, setData] = useState(() => initialData || initRipd());
 
   const progress = Math.round(((step + 1) / STEPS.length) * 100);
 
@@ -1238,15 +1238,37 @@ export default function RIPDApp() {
           {STEP_COMPONENTS[step]}
           <div className="nav-bar">
             <div style={{ display: "flex", gap: 8 }}>
+              {onBack && (
+                <button className="btn-secondary" onClick={onBack}>
+                  <i className="ti ti-layout-list" aria-hidden="true"></i>Meus RIPDs
+                </button>
+              )}
               {step > 0 && (
                 <button className="btn-secondary" onClick={() => setStep(s => s - 1)}>
                   <i className="ti ti-arrow-left" aria-hidden="true"></i>Anterior
                 </button>
               )}
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              {lastSaved && !isSaving && (
+                <span style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--text-tertiary)" }}>
+                  <i className="ti ti-check" style={{ fontSize: 13, color: "#3B6D11", marginRight: 3 }} aria-hidden="true"></i>
+                  Salvo às {lastSaved.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              )}
+              {onSave && (
+                <button
+                  className="btn-primary"
+                  onClick={() => onSave(data)}
+                  disabled={isSaving}
+                  style={{ opacity: isSaving ? 0.7 : 1 }}
+                >
+                  <i className={`ti ${isSaving ? "ti-loader-2" : "ti-device-floppy"}`} aria-hidden="true"></i>
+                  {isSaving ? "Salvando…" : "Salvar"}
+                </button>
+              )}
               <button className="btn-export" onClick={exportMarkdown}>
-                <i className="ti ti-download" aria-hidden="true"></i>Exportar RIPD (.md)
+                <i className="ti ti-download" aria-hidden="true"></i>Exportar .md
               </button>
               {step < STEPS.length - 1 && (
                 <button className="btn-primary" onClick={() => setStep(s => s + 1)}>
